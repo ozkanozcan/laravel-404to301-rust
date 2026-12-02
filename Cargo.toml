@@ -1,0 +1,53 @@
+[package]
+name = "laravel-404to301"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+authors = ["Özkan Özcan"]
+description = "OzSuite: Redirect 404 responses with 301/302 rules from the database and log missing URLs for Laravel Rust"
+repository = "https://github.com/ozkanozcan/laravel-404to301-rust"
+documentation = "https://docs.rs/laravel-404to301"
+readme = "README.md"
+keywords = ["laravel", "redirect", "404", "301", "ozsuite"]
+categories = ["web-programming", "database"]
+include = [
+    "src/**",
+    "examples/**",
+    "tests/**",
+    "database/**",
+    "build.rs",
+    "Cargo.toml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+]
+
+[features]
+default = ["laravel"]
+# The Laravel Rust integration: config section, models, migrations, middleware, service and console commands. The
+# framework's `database` feature does not compile without a backend in 0.1.4, so this enables the SQLite backend (also
+# used by the tests). An application enables its own backend on `laravel-rust`.
+laravel = ["dep:laravel-rust", "dep:serde", "dep:sha2", "dep:tracing", "laravel-rust/database-sqlite"]
+database-postgres = ["laravel", "laravel-rust/database-postgres"]
+database-mysql = ["laravel", "laravel-rust/database-mysql"]
+
+[dependencies]
+laravel-rust = { version = "0.1", default-features = false, optional = true }
+csv = "1"
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = "1"
+sha2 = { version = "0.10", optional = true }
+thiserror = "2"
+tracing = { version = "0.1", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+
+[[example]]
+name = "plain"
+
+[[example]]
+name = "app"
+required-features = ["laravel"]
