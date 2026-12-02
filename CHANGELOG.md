@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/) (0.x releases may change the API between minor versions).
 
+## [0.1.1] - 2026-12-02
+
+### Changed
+
+- README states that this is a community package, not an official Laravel package, and links to the full list of OzSuite packages.
+
 ## [0.1.0] - 2026-12-02
 
 First release, a Rust port of the PHP package `ozkanozcan/laravel-404-to-301`.

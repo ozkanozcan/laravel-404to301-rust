@@ -1,6 +1,6 @@
 # laravel-404to301
 
-> Part of **OzSuite**, open-source packages for Laravel Rust by Özkan Özcan. See [all OzSuite packages](https://github.com/ozkanozcan/laravel-rust-packages).
+> Part of **OzSuite**, open-source packages for Laravel Rust by Özkan Özcan. A community package, not an official Laravel package. See [all OzSuite packages](https://github.com/ozkanozcan/laravel-rust-packages).
 
 Redirect `404` responses with 301/302 rules from the database and keep track of the URLs that are missing, for
 [Laravel Rust](https://laravel.com/rust). This crate is the Rust counterpart of the PHP package
