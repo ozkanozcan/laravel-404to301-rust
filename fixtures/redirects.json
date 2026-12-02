@@ -1,0 +1,3601 @@
+{
+  "version": 1,
+  "description": "Shared by laravel-404to301 (Rust) and ozkanozcan/laravel-404-to-301 (PHP). Deterministic, offline behavior of redirect rules: path normalization, target and source validation, status codes, loop detection, ignore patterns, which requests the middleware handles, stored value lengths and the redirect:sync import. Database backed sections (loops, middleware, missing_urls, sync) run against an in-memory SQLite, whose text comparison is case sensitive. kind is the short name of an error (InvalidRedirectException::kind() in PHP, InvalidRedirect::kind() in Rust). In middleware cases a location starting with / is compared as a path; the PHP framework turns it into an absolute URL on the test host.",
+  "default_ignore_patterns": [
+    "*.css",
+    "*.js",
+    "*.ico",
+    "*.png",
+    "*.jpg",
+    "*.jpeg",
+    "*.gif",
+    "*.svg",
+    "*.webp",
+    "*.avif",
+    "*.woff",
+    "*.woff2",
+    "*.ttf",
+    "*.map",
+    "/favicon*",
+    "/robots.txt",
+    "/sitemap*",
+    "/.well-known/*"
+  ],
+  "request_path": [
+    {
+      "id": "request_path_1",
+      "input": "/a",
+      "expected": "/a"
+    },
+    {
+      "id": "request_path_2",
+      "input": "//a",
+      "expected": "/a"
+    },
+    {
+      "id": "request_path_3",
+      "input": "///a/b",
+      "expected": "/a/b"
+    },
+    {
+      "id": "request_path_4",
+      "input": "",
+      "expected": "/"
+    },
+    {
+      "id": "request_path_5",
+      "input": "/",
+      "expected": "/"
+    },
+    {
+      "id": "request_path_6",
+      "input": "a",
+      "expected": "/a"
+    },
+    {
+      "id": "request_path_7",
+      "input": "/a/",
+      "expected": "/a/"
+    },
+    {
+      "id": "request_path_8",
+      "input": "/A",
+      "expected": "/A"
+    },
+    {
+      "id": "request_path_9",
+      "input": "/a//b",
+      "expected": "/a//b"
+    },
+    {
+      "id": "request_path_10",
+      "input": "//",
+      "expected": "/"
+    },
+    {
+      "id": "request_path_11",
+      "input": "/a/b/",
+      "expected": "/a/b/"
+    }
+  ],
+  "rule_path": [
+    {
+      "id": "rule_path_1",
+      "input": "/a",
+      "expected": "/a"
+    },
+    {
+      "id": "rule_path_2",
+      "input": "/a/",
+      "expected": "/a"
+    },
+    {
+      "id": "rule_path_3",
+      "input": "a",
+      "expected": "/a"
+    },
+    {
+      "id": "rule_path_4",
+      "input": "//a//",
+      "expected": "/a"
+    },
+    {
+      "id": "rule_path_5",
+      "input": "/a?x=1",
+      "expected": "/a"
+    },
+    {
+      "id": "rule_path_6",
+      "input": "/a/?x=1",
+      "expected": "/a"
+    },
+    {
+      "id": "rule_path_7",
+      "input": "/a#top",
+      "expected": "/a"
+    },
+    {
+      "id": "rule_path_8",
+      "input": "/a?x=1#top",
+      "expected": "/a"
+    },
+    {
+      "id": "rule_path_9",
+      "input": "?x=1",
+      "expected": "/"
+    },
+    {
+      "id": "rule_path_10",
+      "input": "",
+      "expected": "/"
+    },
+    {
+      "id": "rule_path_11",
+      "input": "/",
+      "expected": "/"
+    },
+    {
+      "id": "rule_path_12",
+      "input": "///",
+      "expected": "/"
+    },
+    {
+      "id": "rule_path_13",
+      "input": "/A/B",
+      "expected": "/A/B"
+    },
+    {
+      "id": "rule_path_14",
+      "input": "/a//b/",
+      "expected": "/a//b"
+    },
+    {
+      "id": "rule_path_15",
+      "input": "/a#x?y",
+      "expected": "/a"
+    },
+    {
+      "id": "rule_path_16",
+      "input": "/ç/",
+      "expected": "/ç"
+    },
+    {
+      "id": "rule_path_17",
+      "input": "/a/b/c/",
+      "expected": "/a/b/c"
+    }
+  ],
+  "target_path": [
+    {
+      "id": "target_path_1",
+      "input": "/new",
+      "expected": "/new"
+    },
+    {
+      "id": "target_path_2",
+      "input": "new",
+      "expected": "/new"
+    },
+    {
+      "id": "target_path_3",
+      "input": "new/",
+      "expected": "/new"
+    },
+    {
+      "id": "target_path_4",
+      "input": "/new/?a=1",
+      "expected": "/new"
+    },
+    {
+      "id": "target_path_5",
+      "input": "https://example.com/x",
+      "expected": null
+    },
+    {
+      "id": "target_path_6",
+      "input": "HTTP://x",
+      "expected": null
+    },
+    {
+      "id": "target_path_7",
+      "input": "//cdn.example.com/x",
+      "expected": null
+    },
+    {
+      "id": "target_path_8",
+      "input": "?x=1",
+      "expected": "/"
+    },
+    {
+      "id": "target_path_9",
+      "input": "#top",
+      "expected": "/"
+    },
+    {
+      "id": "target_path_10",
+      "input": "/a:b",
+      "expected": "/a:b"
+    },
+    {
+      "id": "target_path_11",
+      "input": "mailto:x@y.z",
+      "expected": null
+    },
+    {
+      "id": "target_path_12",
+      "input": "javascript:alert(1)",
+      "expected": null
+    },
+    {
+      "id": "target_path_13",
+      "input": "/a/b/",
+      "expected": "/a/b"
+    },
+    {
+      "id": "target_path_14",
+      "input": "/A",
+      "expected": "/A"
+    }
+  ],
+  "target_validation": [
+    {
+      "id": "target_1",
+      "input": "/new",
+      "expected": "ok"
+    },
+    {
+      "id": "target_2",
+      "input": "/new/",
+      "expected": "ok"
+    },
+    {
+      "id": "target_3",
+      "input": "new-page",
+      "expected": "ok"
+    },
+    {
+      "id": "target_4",
+      "input": "https://example.com/x",
+      "expected": "ok"
+    },
+    {
+      "id": "target_5",
+      "input": "http://example.com",
+      "expected": "ok"
+    },
+    {
+      "id": "target_6",
+      "input": "HTTPS://EXAMPLE.COM",
+      "expected": "ok"
+    },
+    {
+      "id": "target_7",
+      "input": "//cdn.example.com/x",
+      "expected": "ok"
+    },
+    {
+      "id": "target_8",
+      "input": "/a:b",
+      "expected": "ok"
+    },
+    {
+      "id": "target_9",
+      "input": "/page?next=javascript:1",
+      "expected": "ok"
+    },
+    {
+      "id": "target_10",
+      "input": "page#x:y",
+      "expected": "ok"
+    },
+    {
+      "id": "target_11",
+      "input": "/ok?x=1&y=2#frag",
+      "expected": "ok"
+    },
+    {
+      "id": "target_12",
+      "input": "/ü",
+      "expected": "ok"
+    },
+    {
+      "id": "target_13",
+      "input": "?x=1",
+      "expected": "ok"
+    },
+    {
+      "id": "target_14",
+      "input": "#top",
+      "expected": "ok"
+    },
+    {
+      "id": "target_15",
+      "input": "/",
+      "expected": "ok"
+    },
+    {
+      "id": "target_16",
+      "input": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": "ok"
+    },
+    {
+      "id": "target_17",
+      "input": "/çççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç",
+      "expected": "ok"
+    },
+    {
+      "id": "target_18",
+      "input": "javascript:alert(1)",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_19",
+      "input": "JaVaScRiPt:alert(1)",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_20",
+      "input": "data:text/html,hi",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_21",
+      "input": "vbscript:x",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_22",
+      "input": "file:///etc/passwd",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_23",
+      "input": "ftp://example.com",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_24",
+      "input": "mailto:a@b.c",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_25",
+      "input": "tel:123",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_26",
+      "input": "blob:https://x",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_27",
+      "input": "about:blank",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_28",
+      "input": " javascript:alert(1)",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_29",
+      "input": "javascript:alert(1) ",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_30",
+      "input": " /new",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_31",
+      "input": "/new ",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_32",
+      "input": "java\tscript:alert(1)",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_33",
+      "input": "/ok\r\nSet-Cookie: a=b",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_34",
+      "input": "/a\nb",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_35",
+      "input": "/\\evil",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_36",
+      "input": "\\\\evil.com",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_37",
+      "input": "/ab",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_38",
+      "input": "a:b",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_39",
+      "input": ":x",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_40",
+      "input": "x-custom://foo",
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "target_41",
+      "input": "",
+      "expected": "missing_field"
+    },
+    {
+      "id": "target_42",
+      "input": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": "too_long"
+    },
+    {
+      "id": "target_43",
+      "input": "/ççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç",
+      "expected": "too_long"
+    },
+    {
+      "id": "target_44",
+      "input": "javascript:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": "too_long"
+    }
+  ],
+  "source_validation": [
+    {
+      "id": "source_1",
+      "input": "/old",
+      "expected": "ok"
+    },
+    {
+      "id": "source_2",
+      "input": "/old/",
+      "expected": "ok"
+    },
+    {
+      "id": "source_3",
+      "input": "/",
+      "expected": "ok"
+    },
+    {
+      "id": "source_4",
+      "input": "/a/b/c",
+      "expected": "ok"
+    },
+    {
+      "id": "source_5",
+      "input": "/ü",
+      "expected": "ok"
+    },
+    {
+      "id": "source_6",
+      "input": "/a:b",
+      "expected": "ok"
+    },
+    {
+      "id": "source_7",
+      "input": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": "ok"
+    },
+    {
+      "id": "source_8",
+      "input": "/çççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç",
+      "expected": "ok"
+    },
+    {
+      "id": "source_9",
+      "input": "",
+      "expected": "missing_field"
+    },
+    {
+      "id": "source_10",
+      "input": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": "too_long"
+    },
+    {
+      "id": "source_11",
+      "input": "/ççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç",
+      "expected": "too_long"
+    },
+    {
+      "id": "source_12",
+      "input": "old",
+      "expected": "invalid_source"
+    },
+    {
+      "id": "source_13",
+      "input": "old/x",
+      "expected": "invalid_source"
+    },
+    {
+      "id": "source_14",
+      "input": "?x=1",
+      "expected": "invalid_source"
+    },
+    {
+      "id": "source_15",
+      "input": "https://example.com/x",
+      "expected": "invalid_source"
+    },
+    {
+      "id": "source_16",
+      "input": "/old?x=1",
+      "expected": "invalid_source"
+    },
+    {
+      "id": "source_17",
+      "input": "/old#x",
+      "expected": "invalid_source"
+    },
+    {
+      "id": "source_18",
+      "input": "/a\nb",
+      "expected": "invalid_source"
+    },
+    {
+      "id": "source_19",
+      "input": "/a\tb",
+      "expected": "invalid_source"
+    },
+    {
+      "id": "source_20",
+      "input": "/ab",
+      "expected": "invalid_source"
+    }
+  ],
+  "codes": [
+    {
+      "id": "code_1",
+      "code": 301,
+      "valid": true
+    },
+    {
+      "id": "code_2",
+      "code": 302,
+      "valid": true
+    },
+    {
+      "id": "code_3",
+      "code": 303,
+      "valid": true
+    },
+    {
+      "id": "code_4",
+      "code": 307,
+      "valid": true
+    },
+    {
+      "id": "code_5",
+      "code": 308,
+      "valid": true
+    },
+    {
+      "id": "code_6",
+      "code": 0,
+      "valid": false
+    },
+    {
+      "id": "code_7",
+      "code": 1,
+      "valid": false
+    },
+    {
+      "id": "code_8",
+      "code": -1,
+      "valid": false
+    },
+    {
+      "id": "code_9",
+      "code": -301,
+      "valid": false
+    },
+    {
+      "id": "code_10",
+      "code": 200,
+      "valid": false
+    },
+    {
+      "id": "code_11",
+      "code": 201,
+      "valid": false
+    },
+    {
+      "id": "code_12",
+      "code": 204,
+      "valid": false
+    },
+    {
+      "id": "code_13",
+      "code": 299,
+      "valid": false
+    },
+    {
+      "id": "code_14",
+      "code": 300,
+      "valid": false
+    },
+    {
+      "id": "code_15",
+      "code": 304,
+      "valid": false
+    },
+    {
+      "id": "code_16",
+      "code": 305,
+      "valid": false
+    },
+    {
+      "id": "code_17",
+      "code": 306,
+      "valid": false
+    },
+    {
+      "id": "code_18",
+      "code": 309,
+      "valid": false
+    },
+    {
+      "id": "code_19",
+      "code": 310,
+      "valid": false
+    },
+    {
+      "id": "code_20",
+      "code": 400,
+      "valid": false
+    },
+    {
+      "id": "code_21",
+      "code": 404,
+      "valid": false
+    },
+    {
+      "id": "code_22",
+      "code": 410,
+      "valid": false
+    },
+    {
+      "id": "code_23",
+      "code": 500,
+      "valid": false
+    },
+    {
+      "id": "code_24",
+      "code": 3010,
+      "valid": false
+    },
+    {
+      "id": "code_25",
+      "code": 65837,
+      "valid": false
+    },
+    {
+      "id": "code_26",
+      "code": 70000,
+      "valid": false
+    },
+    {
+      "id": "code_27",
+      "code": 3000000000,
+      "valid": false
+    }
+  ],
+  "rule_validation": [
+    {
+      "id": "rule_1",
+      "from_url": "/old",
+      "to_url": "/new",
+      "redirect_code": 301,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_2",
+      "from_url": "/old",
+      "to_url": "new",
+      "redirect_code": 302,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_3",
+      "from_url": "/old",
+      "to_url": "https://example.com/new?a=1#top",
+      "redirect_code": 308,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_4",
+      "from_url": "/old",
+      "to_url": "//cdn.example.com/x",
+      "redirect_code": 301,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_5",
+      "from_url": "/a",
+      "to_url": "https://example.com/a",
+      "redirect_code": 301,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_6",
+      "from_url": "/a",
+      "to_url": "/b",
+      "redirect_code": 303,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_7",
+      "from_url": "/a",
+      "to_url": "/b",
+      "redirect_code": 307,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_8",
+      "from_url": "/a/",
+      "to_url": "/b",
+      "redirect_code": 301,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_9",
+      "from_url": "/a",
+      "to_url": "/A",
+      "redirect_code": 301,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_10",
+      "from_url": "/a",
+      "to_url": "/a/b",
+      "redirect_code": 301,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_11",
+      "from_url": "/a",
+      "to_url": "/a2",
+      "redirect_code": 301,
+      "expected": "ok"
+    },
+    {
+      "id": "rule_12",
+      "from_url": "/a",
+      "to_url": "/a",
+      "redirect_code": 301,
+      "expected": "circular"
+    },
+    {
+      "id": "rule_13",
+      "from_url": "/a",
+      "to_url": "/a?x=1",
+      "redirect_code": 301,
+      "expected": "circular"
+    },
+    {
+      "id": "rule_14",
+      "from_url": "/a",
+      "to_url": "a#top",
+      "redirect_code": 301,
+      "expected": "circular"
+    },
+    {
+      "id": "rule_15",
+      "from_url": "/a",
+      "to_url": "/a/",
+      "redirect_code": 301,
+      "expected": "circular"
+    },
+    {
+      "id": "rule_16",
+      "from_url": "/a/",
+      "to_url": "/a",
+      "redirect_code": 301,
+      "expected": "circular"
+    },
+    {
+      "id": "rule_17",
+      "from_url": "/a/",
+      "to_url": "/a/",
+      "redirect_code": 301,
+      "expected": "circular"
+    },
+    {
+      "id": "rule_18",
+      "from_url": "/",
+      "to_url": "/",
+      "redirect_code": 301,
+      "expected": "circular"
+    },
+    {
+      "id": "rule_19",
+      "from_url": "/",
+      "to_url": "/?x=1",
+      "redirect_code": 301,
+      "expected": "circular"
+    },
+    {
+      "id": "rule_20",
+      "from_url": "/a/b",
+      "to_url": "/a/b/?q",
+      "redirect_code": 301,
+      "expected": "circular"
+    },
+    {
+      "id": "rule_21",
+      "from_url": "/a",
+      "to_url": "javascript:alert(1)",
+      "redirect_code": 301,
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "rule_22",
+      "from_url": "/a",
+      "to_url": "data:text/html,x",
+      "redirect_code": 302,
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "rule_23",
+      "from_url": "a",
+      "to_url": "/b",
+      "redirect_code": 301,
+      "expected": "invalid_source"
+    },
+    {
+      "id": "rule_24",
+      "from_url": "/a?x=1",
+      "to_url": "/b",
+      "redirect_code": 301,
+      "expected": "invalid_source"
+    },
+    {
+      "id": "rule_25",
+      "from_url": "/a#x",
+      "to_url": "/b",
+      "redirect_code": 301,
+      "expected": "invalid_source"
+    },
+    {
+      "id": "rule_26",
+      "from_url": "",
+      "to_url": "/b",
+      "redirect_code": 301,
+      "expected": "missing_field"
+    },
+    {
+      "id": "rule_27",
+      "from_url": "/a",
+      "to_url": "",
+      "redirect_code": 301,
+      "expected": "missing_field"
+    },
+    {
+      "id": "rule_28",
+      "from_url": "/a",
+      "to_url": "/b",
+      "redirect_code": 200,
+      "expected": "invalid_code"
+    },
+    {
+      "id": "rule_29",
+      "from_url": "/a",
+      "to_url": "/b",
+      "redirect_code": -1,
+      "expected": "invalid_code"
+    },
+    {
+      "id": "rule_30",
+      "from_url": "/a",
+      "to_url": "/b",
+      "redirect_code": 0,
+      "expected": "invalid_code"
+    },
+    {
+      "id": "rule_31",
+      "from_url": "/a",
+      "to_url": "/b",
+      "redirect_code": 70000,
+      "expected": "invalid_code"
+    },
+    {
+      "id": "rule_32",
+      "from_url": "/a",
+      "to_url": "/b",
+      "redirect_code": 304,
+      "expected": "invalid_code"
+    },
+    {
+      "id": "rule_33",
+      "from_url": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_url": "/b",
+      "redirect_code": 301,
+      "expected": "too_long"
+    },
+    {
+      "id": "rule_34",
+      "from_url": "/a",
+      "to_url": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "redirect_code": 301,
+      "expected": "too_long"
+    },
+    {
+      "id": "rule_35",
+      "from_url": "a",
+      "to_url": "javascript:x",
+      "redirect_code": 200,
+      "expected": "invalid_source"
+    },
+    {
+      "id": "rule_36",
+      "from_url": "/a",
+      "to_url": "javascript:x",
+      "redirect_code": 200,
+      "expected": "unsafe_target"
+    },
+    {
+      "id": "rule_37",
+      "from_url": "/a",
+      "to_url": "/a",
+      "redirect_code": 200,
+      "expected": "circular"
+    },
+    {
+      "id": "rule_38",
+      "from_url": "",
+      "to_url": "",
+      "redirect_code": 200,
+      "expected": "missing_field"
+    }
+  ],
+  "loops": [
+    {
+      "id": "loop_1",
+      "name": "no stored rules",
+      "stored_rules": [],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": null
+    },
+    {
+      "id": "loop_2",
+      "name": "a rule pointing at itself",
+      "stored_rules": [],
+      "from_url": "/a",
+      "to_url": "/a",
+      "expected": {
+        "kind": "circular"
+      }
+    },
+    {
+      "id": "loop_3",
+      "name": "a self pointing rule with trailing slash and query",
+      "stored_rules": [],
+      "from_url": "/a/",
+      "to_url": "/a?x=1",
+      "expected": {
+        "kind": "circular"
+      }
+    },
+    {
+      "id": "loop_4",
+      "name": "two hops",
+      "stored_rules": [
+        {
+          "from_url": "/b",
+          "to_url": "/a",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": {
+        "kind": "loop",
+        "chain": [
+          "/a",
+          "/b",
+          "/a"
+        ]
+      }
+    },
+    {
+      "id": "loop_5",
+      "name": "three hops",
+      "stored_rules": [
+        {
+          "from_url": "/b",
+          "to_url": "/c",
+          "is_active": true
+        },
+        {
+          "from_url": "/c",
+          "to_url": "/a",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": {
+        "kind": "loop",
+        "chain": [
+          "/a",
+          "/b",
+          "/c",
+          "/a"
+        ]
+      }
+    },
+    {
+      "id": "loop_6",
+      "name": "normalization of stored rules",
+      "stored_rules": [
+        {
+          "from_url": "/b/",
+          "to_url": "/c?x=1",
+          "is_active": true
+        },
+        {
+          "from_url": "/c",
+          "to_url": "/a/",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": {
+        "kind": "loop",
+        "chain": [
+          "/a",
+          "/b",
+          "/c",
+          "/a"
+        ]
+      }
+    },
+    {
+      "id": "loop_7",
+      "name": "normalization of the new rule",
+      "stored_rules": [
+        {
+          "from_url": "/b",
+          "to_url": "/a",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a/",
+      "to_url": "/b",
+      "expected": {
+        "kind": "loop",
+        "chain": [
+          "/a",
+          "/b",
+          "/a"
+        ]
+      }
+    },
+    {
+      "id": "loop_8",
+      "name": "query string in the new target",
+      "stored_rules": [
+        {
+          "from_url": "/b",
+          "to_url": "/a",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b?x=1",
+      "expected": {
+        "kind": "loop",
+        "chain": [
+          "/a",
+          "/b",
+          "/a"
+        ]
+      }
+    },
+    {
+      "id": "loop_9",
+      "name": "an inactive rule ends the chain",
+      "stored_rules": [
+        {
+          "from_url": "/b",
+          "to_url": "/a",
+          "is_active": false
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": null
+    },
+    {
+      "id": "loop_10",
+      "name": "an absolute URL ends the chain",
+      "stored_rules": [
+        {
+          "from_url": "/b",
+          "to_url": "https://example.com/a",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": null
+    },
+    {
+      "id": "loop_11",
+      "name": "a protocol relative URL ends the chain",
+      "stored_rules": [],
+      "from_url": "/a",
+      "to_url": "//x/a",
+      "expected": null
+    },
+    {
+      "id": "loop_12",
+      "name": "a loop that does not include the source",
+      "stored_rules": [
+        {
+          "from_url": "/b",
+          "to_url": "/c",
+          "is_active": true
+        },
+        {
+          "from_url": "/c",
+          "to_url": "/b",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": {
+        "kind": "loop",
+        "chain": [
+          "/a",
+          "/b",
+          "/c",
+          "/b"
+        ]
+      }
+    },
+    {
+      "id": "loop_13",
+      "name": "a stored rule pointing at itself",
+      "stored_rules": [
+        {
+          "from_url": "/b",
+          "to_url": "/b",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": {
+        "kind": "loop",
+        "chain": [
+          "/a",
+          "/b",
+          "/b"
+        ]
+      }
+    },
+    {
+      "id": "loop_14",
+      "name": "the letter case is kept",
+      "stored_rules": [
+        {
+          "from_url": "/B",
+          "to_url": "/a",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": null
+    },
+    {
+      "id": "loop_15",
+      "name": "a chain that ends is fine",
+      "stored_rules": [
+        {
+          "from_url": "/b",
+          "to_url": "/c",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": null
+    },
+    {
+      "id": "loop_16",
+      "name": "the root path",
+      "stored_rules": [
+        {
+          "from_url": "/",
+          "to_url": "/a",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/",
+      "expected": {
+        "kind": "loop",
+        "chain": [
+          "/a",
+          "/",
+          "/a"
+        ]
+      }
+    },
+    {
+      "id": "loop_17",
+      "name": "a stored target without a leading slash",
+      "stored_rules": [
+        {
+          "from_url": "/b",
+          "to_url": "a",
+          "is_active": true
+        }
+      ],
+      "from_url": "/a",
+      "to_url": "/b",
+      "expected": {
+        "kind": "loop",
+        "chain": [
+          "/a",
+          "/b",
+          "/a"
+        ]
+      }
+    },
+    {
+      "id": "loop_18",
+      "name": "ten hops are allowed",
+      "stored_rules": [
+        {
+          "from_url": "/p1",
+          "to_url": "/p2",
+          "is_active": true
+        },
+        {
+          "from_url": "/p2",
+          "to_url": "/p3",
+          "is_active": true
+        },
+        {
+          "from_url": "/p3",
+          "to_url": "/p4",
+          "is_active": true
+        },
+        {
+          "from_url": "/p4",
+          "to_url": "/p5",
+          "is_active": true
+        },
+        {
+          "from_url": "/p5",
+          "to_url": "/p6",
+          "is_active": true
+        },
+        {
+          "from_url": "/p6",
+          "to_url": "/p7",
+          "is_active": true
+        },
+        {
+          "from_url": "/p7",
+          "to_url": "/p8",
+          "is_active": true
+        },
+        {
+          "from_url": "/p8",
+          "to_url": "/p9",
+          "is_active": true
+        },
+        {
+          "from_url": "/p9",
+          "to_url": "/p10",
+          "is_active": true
+        }
+      ],
+      "from_url": "/start",
+      "to_url": "/p1",
+      "expected": null
+    },
+    {
+      "id": "loop_19",
+      "name": "eleven hops are a loop",
+      "stored_rules": [
+        {
+          "from_url": "/p1",
+          "to_url": "/p2",
+          "is_active": true
+        },
+        {
+          "from_url": "/p2",
+          "to_url": "/p3",
+          "is_active": true
+        },
+        {
+          "from_url": "/p3",
+          "to_url": "/p4",
+          "is_active": true
+        },
+        {
+          "from_url": "/p4",
+          "to_url": "/p5",
+          "is_active": true
+        },
+        {
+          "from_url": "/p5",
+          "to_url": "/p6",
+          "is_active": true
+        },
+        {
+          "from_url": "/p6",
+          "to_url": "/p7",
+          "is_active": true
+        },
+        {
+          "from_url": "/p7",
+          "to_url": "/p8",
+          "is_active": true
+        },
+        {
+          "from_url": "/p8",
+          "to_url": "/p9",
+          "is_active": true
+        },
+        {
+          "from_url": "/p9",
+          "to_url": "/p10",
+          "is_active": true
+        },
+        {
+          "from_url": "/p10",
+          "to_url": "/p11",
+          "is_active": true
+        }
+      ],
+      "from_url": "/start",
+      "to_url": "/p1",
+      "expected": {
+        "kind": "loop",
+        "chain": [
+          "/start",
+          "/p1",
+          "/p2",
+          "/p3",
+          "/p4",
+          "/p5",
+          "/p6",
+          "/p7",
+          "/p8",
+          "/p9",
+          "/p10",
+          "/p11"
+        ]
+      }
+    }
+  ],
+  "ignore": [
+    {
+      "id": "ignore_1",
+      "pattern": "*.css",
+      "path": "/assets/app.css",
+      "expected": true
+    },
+    {
+      "id": "ignore_2",
+      "pattern": "*.css",
+      "path": "/app.css.map",
+      "expected": false
+    },
+    {
+      "id": "ignore_3",
+      "pattern": "*.css",
+      "path": "/STYLE.CSS",
+      "expected": true
+    },
+    {
+      "id": "ignore_4",
+      "pattern": "*.png",
+      "path": "/img/Logo.PNG",
+      "expected": true
+    },
+    {
+      "id": "ignore_5",
+      "pattern": "*.js",
+      "path": "/app.json",
+      "expected": false
+    },
+    {
+      "id": "ignore_6",
+      "pattern": "/favicon*",
+      "path": "/favicon.ico",
+      "expected": true
+    },
+    {
+      "id": "ignore_7",
+      "pattern": "/favicon*",
+      "path": "/FAVICON.ICO",
+      "expected": true
+    },
+    {
+      "id": "ignore_8",
+      "pattern": "/robots.txt",
+      "path": "/robots.txt",
+      "expected": true
+    },
+    {
+      "id": "ignore_9",
+      "pattern": "/robots.txt",
+      "path": "/robots.txt2",
+      "expected": false
+    },
+    {
+      "id": "ignore_10",
+      "pattern": "/robots.txt",
+      "path": "/Robots.TXT",
+      "expected": true
+    },
+    {
+      "id": "ignore_11",
+      "pattern": "/.well-known/*",
+      "path": "/.well-known/acme/token",
+      "expected": true
+    },
+    {
+      "id": "ignore_12",
+      "pattern": "/.well-known/*",
+      "path": "/.well-known",
+      "expected": false
+    },
+    {
+      "id": "ignore_13",
+      "pattern": "/sitemap*",
+      "path": "/sitemap",
+      "expected": true
+    },
+    {
+      "id": "ignore_14",
+      "pattern": "/sitemap*",
+      "path": "/sitemap.xml",
+      "expected": true
+    },
+    {
+      "id": "ignore_15",
+      "pattern": "/sitemap*",
+      "path": "/sitemaps/x",
+      "expected": true
+    },
+    {
+      "id": "ignore_16",
+      "pattern": "/a?c",
+      "path": "/abc",
+      "expected": true
+    },
+    {
+      "id": "ignore_17",
+      "pattern": "/a?c",
+      "path": "/ac",
+      "expected": false
+    },
+    {
+      "id": "ignore_18",
+      "pattern": "/[a-c]x",
+      "path": "/bx",
+      "expected": true
+    },
+    {
+      "id": "ignore_19",
+      "pattern": "/[a-c]x",
+      "path": "/dx",
+      "expected": false
+    },
+    {
+      "id": "ignore_20",
+      "pattern": "/[!a-c]x",
+      "path": "/dx",
+      "expected": true
+    },
+    {
+      "id": "ignore_21",
+      "pattern": "/[!a-c]x",
+      "path": "/ax",
+      "expected": false
+    },
+    {
+      "id": "ignore_22",
+      "pattern": "/a\\*b",
+      "path": "/a*b",
+      "expected": true
+    },
+    {
+      "id": "ignore_23",
+      "pattern": "/a\\*b",
+      "path": "/axb",
+      "expected": false
+    },
+    {
+      "id": "ignore_24",
+      "pattern": "/a*c",
+      "path": "/abbbc",
+      "expected": true
+    },
+    {
+      "id": "ignore_25",
+      "pattern": "/a*c",
+      "path": "/abbb",
+      "expected": false
+    },
+    {
+      "id": "ignore_26",
+      "pattern": "*",
+      "path": "/anything",
+      "expected": true
+    },
+    {
+      "id": "ignore_27",
+      "pattern": "",
+      "path": "/",
+      "expected": false
+    },
+    {
+      "id": "ignore_28",
+      "pattern": "/ünï*",
+      "path": "/ÜNÏ-x",
+      "expected": true
+    }
+  ],
+  "middleware": {
+    "rules": [
+      {
+        "from_url": "/old-page",
+        "to_url": "/new-page",
+        "redirect_code": 301,
+        "is_active": true
+      },
+      {
+        "from_url": "/temp-page",
+        "to_url": "/target",
+        "redirect_code": 302,
+        "is_active": true
+      },
+      {
+        "from_url": "/see-other",
+        "to_url": "/result",
+        "redirect_code": 303,
+        "is_active": true
+      },
+      {
+        "from_url": "/keep-method",
+        "to_url": "/kept",
+        "redirect_code": 307,
+        "is_active": true
+      },
+      {
+        "from_url": "/perm",
+        "to_url": "/perm-new",
+        "redirect_code": 308,
+        "is_active": true
+      },
+      {
+        "from_url": "/external",
+        "to_url": "https://example.com/landing?a=1",
+        "redirect_code": 301,
+        "is_active": true
+      },
+      {
+        "from_url": "/cdn",
+        "to_url": "//cdn.example.com/x",
+        "redirect_code": 301,
+        "is_active": true
+      },
+      {
+        "from_url": "/rooted",
+        "to_url": "new-page",
+        "redirect_code": 301,
+        "is_active": true
+      },
+      {
+        "from_url": "/trailing/",
+        "to_url": "/after-slash",
+        "redirect_code": 301,
+        "is_active": true
+      },
+      {
+        "from_url": "/Upper",
+        "to_url": "/lower",
+        "redirect_code": 301,
+        "is_active": true
+      },
+      {
+        "from_url": "/inactive",
+        "to_url": "/nowhere",
+        "redirect_code": 301,
+        "is_active": false
+      },
+      {
+        "from_url": "/style.css",
+        "to_url": "/new.css",
+        "redirect_code": 301,
+        "is_active": true
+      },
+      {
+        "from_url": "/logo.png",
+        "to_url": "/x",
+        "redirect_code": 301,
+        "is_active": true
+      },
+      {
+        "from_url": "/evil",
+        "to_url": "javascript:alert(1)",
+        "redirect_code": 301,
+        "is_active": true
+      },
+      {
+        "from_url": "/badcode",
+        "to_url": "/fine",
+        "redirect_code": 200,
+        "is_active": true
+      },
+      {
+        "from_url": "/bad-scheme",
+        "to_url": "ftp://example.com/x",
+        "redirect_code": 301,
+        "is_active": true
+      }
+    ],
+    "cases": [
+      {
+        "id": "request_1",
+        "method": "GET",
+        "uri": "/old-page",
+        "expected": {
+          "status": 301,
+          "location": "/new-page"
+        }
+      },
+      {
+        "id": "request_2",
+        "method": "GET",
+        "uri": "/old-page?utm_source=x",
+        "expected": {
+          "status": 301,
+          "location": "/new-page"
+        }
+      },
+      {
+        "id": "request_3",
+        "method": "GET",
+        "uri": "//old-page",
+        "expected": {
+          "status": 301,
+          "location": "/new-page"
+        }
+      },
+      {
+        "id": "request_4",
+        "method": "GET",
+        "uri": "///old-page?x=1",
+        "expected": {
+          "status": 301,
+          "location": "/new-page"
+        }
+      },
+      {
+        "id": "request_5",
+        "method": "HEAD",
+        "uri": "/old-page",
+        "expected": {
+          "status": 301,
+          "location": "/new-page"
+        }
+      },
+      {
+        "id": "request_6",
+        "method": "POST",
+        "uri": "/old-page",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_7",
+        "method": "PUT",
+        "uri": "/old-page",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_8",
+        "method": "PATCH",
+        "uri": "/old-page",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_9",
+        "method": "DELETE",
+        "uri": "/old-page",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_10",
+        "method": "GET",
+        "uri": "/old-page/",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_11",
+        "method": "GET",
+        "uri": "/OLD-PAGE",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_12",
+        "method": "GET",
+        "uri": "/Old-Page",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_13",
+        "method": "GET",
+        "uri": "/temp-page",
+        "expected": {
+          "status": 302,
+          "location": "/target"
+        }
+      },
+      {
+        "id": "request_14",
+        "method": "GET",
+        "uri": "/see-other",
+        "expected": {
+          "status": 303,
+          "location": "/result"
+        }
+      },
+      {
+        "id": "request_15",
+        "method": "GET",
+        "uri": "/keep-method",
+        "expected": {
+          "status": 307,
+          "location": "/kept"
+        }
+      },
+      {
+        "id": "request_16",
+        "method": "GET",
+        "uri": "/perm",
+        "expected": {
+          "status": 308,
+          "location": "/perm-new"
+        }
+      },
+      {
+        "id": "request_17",
+        "method": "GET",
+        "uri": "/external",
+        "expected": {
+          "status": 301,
+          "location": "https://example.com/landing?a=1"
+        }
+      },
+      {
+        "id": "request_18",
+        "method": "GET",
+        "uri": "/cdn",
+        "expected": {
+          "status": 301,
+          "location": "//cdn.example.com/x"
+        }
+      },
+      {
+        "id": "request_19",
+        "method": "GET",
+        "uri": "/rooted",
+        "expected": {
+          "status": 301,
+          "location": "/new-page"
+        }
+      },
+      {
+        "id": "request_20",
+        "method": "GET",
+        "uri": "/trailing/",
+        "expected": {
+          "status": 301,
+          "location": "/after-slash"
+        }
+      },
+      {
+        "id": "request_21",
+        "method": "GET",
+        "uri": "/trailing",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_22",
+        "method": "GET",
+        "uri": "/Upper",
+        "expected": {
+          "status": 301,
+          "location": "/lower"
+        }
+      },
+      {
+        "id": "request_23",
+        "method": "GET",
+        "uri": "/upper",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_24",
+        "method": "GET",
+        "uri": "/inactive",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_25",
+        "method": "GET",
+        "uri": "/style.css",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_26",
+        "method": "GET",
+        "uri": "/STYLE.CSS",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_27",
+        "method": "GET",
+        "uri": "/logo.png",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_28",
+        "method": "GET",
+        "uri": "/LOGO.PNG",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_29",
+        "method": "GET",
+        "uri": "/evil",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_30",
+        "method": "GET",
+        "uri": "/badcode",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_31",
+        "method": "GET",
+        "uri": "/bad-scheme",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_32",
+        "method": "GET",
+        "uri": "/no-rule",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      },
+      {
+        "id": "request_33",
+        "method": "GET",
+        "uri": "/no-rule?x=1",
+        "expected": {
+          "status": 404,
+          "location": null
+        }
+      }
+    ]
+  },
+  "missing_urls": [
+    {
+      "id": "missing_1",
+      "uri": "/m1?x=1",
+      "referer": "https://google.com/search",
+      "user_agent": "TestAgent/1.0",
+      "expected": {
+        "url": "/m1",
+        "referer": "https://google.com/search",
+        "user_agent": "TestAgent/1.0"
+      }
+    },
+    {
+      "id": "missing_2",
+      "uri": "//m2",
+      "referer": null,
+      "user_agent": null,
+      "expected": {
+        "url": "/m2",
+        "referer": null,
+        "user_agent": null
+      }
+    },
+    {
+      "id": "missing_3",
+      "uri": "/m3",
+      "referer": "",
+      "user_agent": "",
+      "expected": {
+        "url": "/m3",
+        "referer": null,
+        "user_agent": null
+      }
+    },
+    {
+      "id": "missing_4",
+      "uri": "/m4",
+      "referer": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "user_agent": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "expected": {
+        "url": "/m4",
+        "referer": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "user_agent": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      }
+    },
+    {
+      "id": "missing_5",
+      "uri": "/m5",
+      "referer": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "user_agent": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "expected": {
+        "url": "/m5",
+        "referer": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "user_agent": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      }
+    },
+    {
+      "id": "missing_6",
+      "uri": "/m6",
+      "referer": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "user_agent": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "expected": {
+        "url": "/m6",
+        "referer": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "user_agent": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      }
+    },
+    {
+      "id": "missing_7",
+      "uri": "/m7/",
+      "referer": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "user_agent": "ok",
+      "expected": {
+        "url": "/m7/",
+        "referer": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "user_agent": "ok"
+      }
+    }
+  ],
+  "truncate": [
+    {
+      "id": "truncate_1",
+      "input": "çğış",
+      "max": 2,
+      "expected": "çğ"
+    },
+    {
+      "id": "truncate_2",
+      "input": "ab",
+      "max": 5,
+      "expected": "ab"
+    },
+    {
+      "id": "truncate_3",
+      "input": "abc",
+      "max": 0,
+      "expected": ""
+    },
+    {
+      "id": "truncate_4",
+      "input": "abc",
+      "max": 3,
+      "expected": "abc"
+    },
+    {
+      "id": "truncate_5",
+      "input": "abc",
+      "max": 2,
+      "expected": "ab"
+    },
+    {
+      "id": "truncate_6",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "max": 255,
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "truncate_7",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "max": 255,
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "truncate_8",
+      "input": "çççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç",
+      "max": 255,
+      "expected": "ççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç"
+    },
+    {
+      "id": "truncate_9",
+      "input": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "max": 255,
+      "expected": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+    },
+    {
+      "id": "truncate_10",
+      "input": "日本語のテキスト",
+      "max": 4,
+      "expected": "日本語の"
+    }
+  ],
+  "import_parse": [
+    {
+      "id": "import_1",
+      "name": "csv with defaults and a byte order mark",
+      "format": "csv",
+      "text": "﻿from_url,to_url,redirect_code,is_active,note\n/a,/b,,no,moved\n/c,/d,302,1,\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": "moved"
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 302,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_2",
+      "name": "csv header with spaces, byte order mark and trimmed values",
+      "format": "csv",
+      "text": "﻿from_url , to_url\n /a , /b \n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_3",
+      "name": "csv uses the default code",
+      "format": "csv",
+      "text": "from_url,to_url\n/a,/b\n",
+      "default_code": 302,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 302,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_4",
+      "name": "csv blank is_active is active",
+      "format": "csv",
+      "text": "from_url,to_url,is_active\n/a,/b,\n/c,/d, \n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_5",
+      "name": "csv is_active spellings",
+      "format": "csv",
+      "text": "from_url,to_url,is_active\n/r0,/t0,true\n/r1,/t1,TRUE\n/r2,/t2,1\n/r3,/t3,yes\n/r4,/t4,on\n/r5,/t5,false\n/r6,/t6,FALSE\n/r7,/t7,0\n/r8,/t8,no\n/r9,/t9,OFF\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/r0",
+            "to_url": "/t0",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/r1",
+            "to_url": "/t1",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/r2",
+            "to_url": "/t2",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/r3",
+            "to_url": "/t3",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/r4",
+            "to_url": "/t4",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/r5",
+            "to_url": "/t5",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": null
+          },
+          {
+            "from_url": "/r6",
+            "to_url": "/t6",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": null
+          },
+          {
+            "from_url": "/r7",
+            "to_url": "/t7",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": null
+          },
+          {
+            "from_url": "/r8",
+            "to_url": "/t8",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": null
+          },
+          {
+            "from_url": "/r9",
+            "to_url": "/t9",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_6",
+      "name": "csv unknown is_active values",
+      "format": "csv",
+      "text": "from_url,to_url,is_active\n/a,/b,maybe\n/c,/d,2\n/e,/f,y\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "invalid_active_value"
+          },
+          {
+            "error": "invalid_active_value"
+          },
+          {
+            "error": "invalid_active_value"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_7",
+      "name": "csv blank redirect_code uses the default",
+      "format": "csv",
+      "text": "from_url,to_url,redirect_code\n/a,/b,\n/c,/d, \n",
+      "default_code": 308,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 308,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 308,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_8",
+      "name": "csv bad redirect codes",
+      "format": "csv",
+      "text": "from_url,to_url,redirect_code\n/a,/b,abc\n/c,/d,30.1\n/e,/f,200\n/g,/h,-5\n/i,/j,70000\n/k,/l,+302\n/m,/n, 307 \n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "invalid_code_value"
+          },
+          {
+            "error": "invalid_code_value"
+          },
+          {
+            "error": "invalid_code"
+          },
+          {
+            "error": "invalid_code"
+          },
+          {
+            "error": "invalid_code"
+          },
+          {
+            "from_url": "/k",
+            "to_url": "/l",
+            "redirect_code": 302,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/m",
+            "to_url": "/n",
+            "redirect_code": 307,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_9",
+      "name": "csv rows with the wrong column count",
+      "format": "csv",
+      "text": "from_url,to_url\n/a,/b\n/c\n/d,/e,/extra\n/f,/g",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "error": "malformed_row"
+          },
+          {
+            "error": "malformed_row"
+          },
+          {
+            "from_url": "/f",
+            "to_url": "/g",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_10",
+      "name": "csv blank lines are skipped and not counted",
+      "format": "csv",
+      "text": "from_url,to_url\n\n/a,/b\n\n\n/c,/d\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_11",
+      "name": "csv quoted values",
+      "format": "csv",
+      "text": "from_url,to_url,note\n/a,/b,\"hello, world\"\n/c,/d,\"say \"\"hi\"\"\"\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": "hello, world"
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": "say \"hi\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_12",
+      "name": "csv with CRLF line endings",
+      "format": "csv",
+      "text": "from_url,to_url\r\n/a,/b\r\n/c,/d\r\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_13",
+      "name": "csv unknown columns are ignored",
+      "format": "csv",
+      "text": "from_url,to_url,extra\n/a,/b,zzz\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_14",
+      "name": "csv without a to_url column",
+      "format": "csv",
+      "text": "from_url\n/a\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "missing_field"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_15",
+      "name": "csv without a from_url column",
+      "format": "csv",
+      "text": "to_url\n/b\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "missing_field"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_16",
+      "name": "csv with unknown header names",
+      "format": "csv",
+      "text": "a,b\n/x,/y\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "missing_field"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_17",
+      "name": "csv row errors",
+      "format": "csv",
+      "text": "from_url,to_url\n/a,/a\nold,/b\n/c,javascript:alert(1)\n/d?x=1,/e\n,/f\n/g,\n/h,/h/?x=1\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "circular"
+          },
+          {
+            "error": "invalid_source"
+          },
+          {
+            "error": "unsafe_target"
+          },
+          {
+            "error": "invalid_source"
+          },
+          {
+            "error": "missing_field"
+          },
+          {
+            "error": "missing_field"
+          },
+          {
+            "error": "circular"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_18",
+      "name": "csv note length",
+      "format": "csv",
+      "text": "from_url,to_url,note\n/a,/b,nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\n/c,/d,nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+          },
+          {
+            "error": "too_long"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_19",
+      "name": "csv with only a header",
+      "format": "csv",
+      "text": "from_url,to_url\n",
+      "default_code": 301,
+      "expected": {
+        "rows": []
+      }
+    },
+    {
+      "id": "import_20",
+      "name": "csv empty file",
+      "format": "csv",
+      "text": "",
+      "default_code": 301,
+      "expected": {
+        "file_error": "missing_header"
+      }
+    },
+    {
+      "id": "import_21",
+      "name": "csv only a newline",
+      "format": "csv",
+      "text": "\n",
+      "default_code": 301,
+      "expected": {
+        "file_error": "missing_header"
+      }
+    },
+    {
+      "id": "import_22",
+      "name": "csv blank header",
+      "format": "csv",
+      "text": "   \n/a,/b\n",
+      "default_code": 301,
+      "expected": {
+        "file_error": "missing_header"
+      }
+    },
+    {
+      "id": "import_23",
+      "name": "csv target schemes",
+      "format": "csv",
+      "text": "from_url,to_url\n/a,\"data:text/html,x\"\n/b,https://example.com/x\n/c,ftp://x/y\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "unsafe_target"
+          },
+          {
+            "from_url": "/b",
+            "to_url": "https://example.com/x",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "error": "unsafe_target"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_24",
+      "name": "json mixed value types",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\",\"to_url\":\"/b\",\"redirect_code\":302,\"is_active\":false,\"note\":\"n\"},{\"from_url\":\"/c\",\"to_url\":\"/d\",\"redirect_code\":\"301\"},{\"from_url\":\"/e\",\"to_url\":\"/f\",\"is_active\":\"no\"},{\"from_url\":\"/g\",\"to_url\":\"/h\",\"redirect_code\":null,\"is_active\":null,\"note\":null}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 302,
+            "is_active": false,
+            "note": "n"
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/e",
+            "to_url": "/f",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": null
+          },
+          {
+            "from_url": "/g",
+            "to_url": "/h",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_25",
+      "name": "json with a byte order mark",
+      "format": "json",
+      "text": "﻿[{\"from_url\":\"/a\",\"to_url\":\"/b\"}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_26",
+      "name": "json uses the default code",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\",\"to_url\":\"/b\"}]",
+      "default_code": 307,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 307,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_27",
+      "name": "json rows that are not objects",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\",\"to_url\":\"/b\"},\"oops\",5,null,[1,2],[],{\"from_url\":\"/c\",\"to_url\":\"/d\"}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "error": "malformed_row"
+          },
+          {
+            "error": "malformed_row"
+          },
+          {
+            "error": "malformed_row"
+          },
+          {
+            "error": "malformed_row"
+          },
+          {
+            "error": "malformed_row"
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_28",
+      "name": "json that is not an array of objects (1)",
+      "format": "json",
+      "text": "{\"a\":1}",
+      "default_code": 301,
+      "expected": {
+        "file_error": "invalid_json"
+      }
+    },
+    {
+      "id": "import_29",
+      "name": "json that is not an array of objects (2)",
+      "format": "json",
+      "text": "{}",
+      "default_code": 301,
+      "expected": {
+        "file_error": "invalid_json"
+      }
+    },
+    {
+      "id": "import_30",
+      "name": "json that is not an array of objects (3)",
+      "format": "json",
+      "text": "nope",
+      "default_code": 301,
+      "expected": {
+        "file_error": "invalid_json"
+      }
+    },
+    {
+      "id": "import_31",
+      "name": "json that is not an array of objects (4)",
+      "format": "json",
+      "text": "",
+      "default_code": 301,
+      "expected": {
+        "file_error": "invalid_json"
+      }
+    },
+    {
+      "id": "import_32",
+      "name": "json that is not an array of objects (5)",
+      "format": "json",
+      "text": "null",
+      "default_code": 301,
+      "expected": {
+        "file_error": "invalid_json"
+      }
+    },
+    {
+      "id": "import_33",
+      "name": "json that is not an array of objects (6)",
+      "format": "json",
+      "text": "5",
+      "default_code": 301,
+      "expected": {
+        "file_error": "invalid_json"
+      }
+    },
+    {
+      "id": "import_34",
+      "name": "json that is not an array of objects (7)",
+      "format": "json",
+      "text": "\"text\"",
+      "default_code": 301,
+      "expected": {
+        "file_error": "invalid_json"
+      }
+    },
+    {
+      "id": "import_35",
+      "name": "json that is not an array of objects (8)",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\"",
+      "default_code": 301,
+      "expected": {
+        "file_error": "invalid_json"
+      }
+    },
+    {
+      "id": "import_36",
+      "name": "json that is not an array of objects (9)",
+      "format": "json",
+      "text": "{\"from_url\":\"/a\",\"to_url\":\"/b\"}",
+      "default_code": 301,
+      "expected": {
+        "file_error": "invalid_json"
+      }
+    },
+    {
+      "id": "import_37",
+      "name": "json empty arrays",
+      "format": "json",
+      "text": " [ ] ",
+      "default_code": 301,
+      "expected": {
+        "rows": []
+      }
+    },
+    {
+      "id": "import_38",
+      "name": "json booleans and numbers",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\",\"to_url\":\"/b\",\"is_active\":true},{\"from_url\":\"/c\",\"to_url\":\"/d\",\"is_active\":false},{\"from_url\":\"/e\",\"to_url\":\"/f\",\"is_active\":1},{\"from_url\":\"/g\",\"to_url\":\"/h\",\"is_active\":0},{\"from_url\":\"/i\",\"to_url\":\"/j\",\"redirect_code\":308},{\"from_url\":\"/k\",\"to_url\":\"/l\",\"is_active\":[]}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": null
+          },
+          {
+            "from_url": "/e",
+            "to_url": "/f",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/g",
+            "to_url": "/h",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": null
+          },
+          {
+            "from_url": "/i",
+            "to_url": "/j",
+            "redirect_code": 308,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/k",
+            "to_url": "/l",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_39",
+      "name": "json unknown is_active values",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\",\"to_url\":\"/b\",\"is_active\":2},{\"from_url\":\"/c\",\"to_url\":\"/d\",\"is_active\":\"maybe\"}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "invalid_active_value"
+          },
+          {
+            "error": "invalid_active_value"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_40",
+      "name": "json values are trimmed",
+      "format": "json",
+      "text": "[{\"from_url\":\" /a \",\"to_url\":\" /b \",\"note\":\" hi \"}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": "hi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_41",
+      "name": "json missing fields",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\"},{\"to_url\":\"/b\"},{\"from_url\":5,\"to_url\":\"/b\"},{\"from_url\":\"/a\",\"to_url\":null},{\"from_url\":\"  \",\"to_url\":\"/b\"},{}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "missing_field"
+          },
+          {
+            "error": "missing_field"
+          },
+          {
+            "error": "missing_field"
+          },
+          {
+            "error": "missing_field"
+          },
+          {
+            "error": "missing_field"
+          },
+          {
+            "error": "missing_field"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_42",
+      "name": "json redirect codes",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\",\"to_url\":\"/b\",\"redirect_code\":\"abc\"},{\"from_url\":\"/c\",\"to_url\":\"/d\",\"redirect_code\":200},{\"from_url\":\"/e\",\"to_url\":\"/f\",\"redirect_code\":\" 308 \"},{\"from_url\":\"/g\",\"to_url\":\"/h\",\"redirect_code\":\"\"}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "invalid_code_value"
+          },
+          {
+            "error": "invalid_code"
+          },
+          {
+            "from_url": "/e",
+            "to_url": "/f",
+            "redirect_code": 308,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/g",
+            "to_url": "/h",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_43",
+      "name": "json row errors",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\",\"to_url\":\"/a\"},{\"from_url\":\"old\",\"to_url\":\"/b\"},{\"from_url\":\"/c\",\"to_url\":\"javascript:alert(1)\"},{\"from_url\":\"/d#x\",\"to_url\":\"/e\"},{\"from_url\":\"/f\",\"to_url\":\"/f?x=1\"}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "error": "circular"
+          },
+          {
+            "error": "invalid_source"
+          },
+          {
+            "error": "unsafe_target"
+          },
+          {
+            "error": "invalid_source"
+          },
+          {
+            "error": "circular"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_44",
+      "name": "json notes",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\",\"to_url\":\"/b\",\"note\":5},{\"from_url\":\"/c\",\"to_url\":\"/d\",\"note\":\"\"},{\"from_url\":\"/e\",\"to_url\":\"/f\",\"note\":[\"x\"]},{\"from_url\":\"/g\",\"to_url\":\"/h\",\"note\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\"}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": "5"
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/e",
+            "to_url": "/f",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "error": "too_long"
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_45",
+      "name": "json unicode paths",
+      "format": "json",
+      "text": "[{\"from_url\":\"/ç\",\"to_url\":\"/ğ\"}]",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/ç",
+            "to_url": "/ğ",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "import_46",
+      "name": "an unsupported format",
+      "format": "xml",
+      "text": "<rules/>",
+      "default_code": 301,
+      "expected": {
+        "file_error": "unsupported_format"
+      }
+    },
+    {
+      "id": "import_47",
+      "name": "another unsupported format",
+      "format": "txt",
+      "text": "/a,/b",
+      "default_code": 301,
+      "expected": {
+        "file_error": "unsupported_format"
+      }
+    },
+    {
+      "id": "import_48",
+      "name": "an upper case extension",
+      "format": "CSV",
+      "text": "from_url,to_url\n/a,/b\n",
+      "default_code": 301,
+      "expected": {
+        "rows": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    }
+  ],
+  "sync": [
+    {
+      "id": "sync_1",
+      "name": "imports a valid csv",
+      "format": "csv",
+      "text": "from_url,to_url,redirect_code\n/a,/b,302\n/c,/d,\n",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": true,
+        "rules": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 302,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/d",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_2",
+      "name": "one bad row aborts everything",
+      "format": "json",
+      "text": "[{\"from_url\":\"/good\",\"to_url\":\"/fine\"},{\"from_url\":\"/bad\",\"to_url\":\"/bad\"}]",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": false,
+        "rules": []
+      }
+    },
+    {
+      "id": "sync_3",
+      "name": "one bad row aborts everything and leaves existing rules alone",
+      "format": "json",
+      "text": "[{\"from_url\":\"/good\",\"to_url\":\"/fine\"},{\"from_url\":\"/bad\",\"to_url\":\"javascript:x\"}]",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [
+        {
+          "from_url": "/old",
+          "to_url": "/older",
+          "redirect_code": 301,
+          "is_active": true,
+          "note": null
+        }
+      ],
+      "expected": {
+        "success": false,
+        "rules": [
+          {
+            "from_url": "/old",
+            "to_url": "/older",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_4",
+      "name": "skip-errors imports the good rows",
+      "format": "json",
+      "text": "[{\"from_url\":\"/good\",\"to_url\":\"/fine\"},{\"from_url\":\"/bad\",\"to_url\":\"/bad\"},{\"from_url\":\"/also\",\"to_url\":\"/ok\"}]",
+      "skip_errors": true,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": true,
+        "rules": [
+          {
+            "from_url": "/also",
+            "to_url": "/ok",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/good",
+            "to_url": "/fine",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_5",
+      "name": "a loop inside the file aborts",
+      "format": "csv",
+      "text": "from_url,to_url\n/a,/b\n/b,/a\n/fine,/elsewhere\n",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": false,
+        "rules": []
+      }
+    },
+    {
+      "id": "sync_6",
+      "name": "a loop inside the file with skip-errors rejects both rules",
+      "format": "csv",
+      "text": "from_url,to_url\n/a,/b\n/b,/a\n/fine,/elsewhere\n",
+      "skip_errors": true,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": true,
+        "rules": [
+          {
+            "from_url": "/fine",
+            "to_url": "/elsewhere",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_7",
+      "name": "a loop against a stored rule aborts",
+      "format": "csv",
+      "text": "from_url,to_url\n/existing-target,/existing\n",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [
+        {
+          "from_url": "/existing",
+          "to_url": "/existing-target",
+          "redirect_code": 301,
+          "is_active": true,
+          "note": null
+        }
+      ],
+      "expected": {
+        "success": false,
+        "rules": [
+          {
+            "from_url": "/existing",
+            "to_url": "/existing-target",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_8",
+      "name": "a loop through three file rows and a normalized path",
+      "format": "csv",
+      "text": "from_url,to_url\n/a/,/b?x=1\n/b,/c\n/c/,/a\n",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": false,
+        "rules": []
+      }
+    },
+    {
+      "id": "sync_9",
+      "name": "an inactive rule does not loop",
+      "format": "csv",
+      "text": "from_url,to_url,redirect_code,is_active\n/a,/b,,no\n/b,/a,,\n",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": true,
+        "rules": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": null
+          },
+          {
+            "from_url": "/b",
+            "to_url": "/a",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_10",
+      "name": "an inactive file rule hides the stored rule behind it",
+      "format": "csv",
+      "text": "from_url,to_url,redirect_code,is_active\n/b,/x,,no\n/c,/a,,yes\n",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [
+        {
+          "from_url": "/a",
+          "to_url": "/b",
+          "redirect_code": 301,
+          "is_active": true,
+          "note": null
+        },
+        {
+          "from_url": "/b",
+          "to_url": "/c",
+          "redirect_code": 301,
+          "is_active": true,
+          "note": null
+        }
+      ],
+      "expected": {
+        "success": true,
+        "rules": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          },
+          {
+            "from_url": "/b",
+            "to_url": "/x",
+            "redirect_code": 301,
+            "is_active": false,
+            "note": null
+          },
+          {
+            "from_url": "/c",
+            "to_url": "/a",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_11",
+      "name": "existing rules are updated",
+      "format": "csv",
+      "text": "from_url,to_url,redirect_code,is_active,note\n/a,/new,303,no,\n",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [
+        {
+          "from_url": "/a",
+          "to_url": "/old",
+          "redirect_code": 302,
+          "is_active": true,
+          "note": "keep me"
+        }
+      ],
+      "expected": {
+        "success": true,
+        "rules": [
+          {
+            "from_url": "/a",
+            "to_url": "/new",
+            "redirect_code": 303,
+            "is_active": false,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_12",
+      "name": "dry run writes nothing",
+      "format": "csv",
+      "text": "from_url,to_url\n/a,/b\n",
+      "skip_errors": false,
+      "dry_run": true,
+      "existing_rules": [
+        {
+          "from_url": "/x",
+          "to_url": "/y",
+          "redirect_code": 301,
+          "is_active": true,
+          "note": null
+        }
+      ],
+      "expected": {
+        "success": true,
+        "rules": [
+          {
+            "from_url": "/x",
+            "to_url": "/y",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_13",
+      "name": "invalid json fails",
+      "format": "json",
+      "text": "{\"from_url\":\"/a\",\"to_url\":\"/b\"}",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [
+        {
+          "from_url": "/x",
+          "to_url": "/y",
+          "redirect_code": 301,
+          "is_active": true,
+          "note": null
+        }
+      ],
+      "expected": {
+        "success": false,
+        "rules": [
+          {
+            "from_url": "/x",
+            "to_url": "/y",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_14",
+      "name": "a csv without a header fails",
+      "format": "csv",
+      "text": "",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [
+        {
+          "from_url": "/x",
+          "to_url": "/y",
+          "redirect_code": 301,
+          "is_active": true,
+          "note": null
+        }
+      ],
+      "expected": {
+        "success": false,
+        "rules": [
+          {
+            "from_url": "/x",
+            "to_url": "/y",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_15",
+      "name": "an unsupported format fails",
+      "format": "xml",
+      "text": "<rules/>",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [
+        {
+          "from_url": "/x",
+          "to_url": "/y",
+          "redirect_code": 301,
+          "is_active": true,
+          "note": null
+        }
+      ],
+      "expected": {
+        "success": false,
+        "rules": [
+          {
+            "from_url": "/x",
+            "to_url": "/y",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_16",
+      "name": "a byte order mark and blank is_active",
+      "format": "csv",
+      "text": "﻿from_url,to_url,is_active\n/a,/b,\n",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": true,
+        "rules": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_17",
+      "name": "wrong column count aborts",
+      "format": "csv",
+      "text": "from_url,to_url\n/a,/b\n/c\n",
+      "skip_errors": false,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": false,
+        "rules": []
+      }
+    },
+    {
+      "id": "sync_18",
+      "name": "wrong column count is skipped with skip-errors",
+      "format": "csv",
+      "text": "from_url,to_url\n/a,/b\n/c\n",
+      "skip_errors": true,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": true,
+        "rules": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync_19",
+      "name": "non object rows are skipped with skip-errors",
+      "format": "json",
+      "text": "[{\"from_url\":\"/a\",\"to_url\":\"/b\"},\"x\",7]",
+      "skip_errors": true,
+      "dry_run": false,
+      "existing_rules": [],
+      "expected": {
+        "success": true,
+        "rules": [
+          {
+            "from_url": "/a",
+            "to_url": "/b",
+            "redirect_code": 301,
+            "is_active": true,
+            "note": null
+          }
+        ]
+      }
+    }
+  ]
+}

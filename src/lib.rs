@@ -34,8 +34,9 @@ pub use error::{ImportError, InvalidRedirect, Result};
 pub use glob::glob_match;
 pub use lang::Lang;
 pub use rules::{
-    ALLOWED_CODES, MAX_COLUMN_LEN, MAX_NOTE_LEN, is_circular, is_safe_target, is_valid_code, location, normalize_path,
-    target_path, truncate_chars, validate_rule, validate_source, validate_target,
+    ALLOWED_CODES, ChainWalk, MAX_CHAIN, MAX_COLUMN_LEN, MAX_NOTE_LEN, Visit, is_circular, is_safe_target,
+    is_valid_code, location, normalize_path, normalize_rule_path, target_path, truncate_chars, validate_rule,
+    validate_source, validate_target,
 };
 
 #[cfg(feature = "laravel")]

@@ -86,7 +86,7 @@ whitespace. A target without a leading `/` (`new-page`) is rooted (`/new-page`).
 `redirect:sync` and once more in the middleware, so a row inserted with raw SQL cannot turn into a `javascript:`
 redirect. A rule that points at its own path (`/a` to `/a?x=1`) and loops across rules are refused as well.
 
-Allowed status codes are 301, 302, 303, 307 and 308 (the PHP package allows 301 and 302).
+Allowed status codes are 301, 302, 303, 307 and 308, as in the PHP package.
 
 ## Models
 
@@ -179,6 +179,22 @@ cargo test --no-default-features
 
 The tests use the framework's in-memory SQLite and its application testing helpers; nothing touches an external
 service. In your own tests, register the provider and run `app.command("migrate")` before requests.
+
+The PHP package [`ozkanozcan/laravel-404-to-301`](https://github.com/ozkanozcan/Laravel404To301) and this crate share
+one language-neutral test file, `fixtures/redirects.json` (byte-identical in both repositories), and both test suites
+run it (`tests/fixtures.rs` here, `tests/FixturesTest.php` there). It covers path normalization, target and source
+validation, status codes, loop detection, ignore patterns, which requests the middleware handles, stored value
+lengths and the `redirect:sync` parsing and all-or-nothing import. Change behavior in both packages or not at all.
+
+Differences the fixture leaves out on purpose:
+
+- A repeated 404 without a referer or user agent keeps the stored values here; the PHP package overwrites them with
+  nothing.
+- A missing path longer than 255 characters is not stored here (cutting it would merge different paths); the PHP
+  package stores the first 255 characters.
+- The model hooks check a rule on its own (`validate_rule`); loops across rules are checked by
+  `RedirectService::find_loop` and `redirect:sync`. The PHP model also checks loops on save.
+- A relative target is sent as a path (`/new-page`); the PHP framework makes it an absolute URL.
 
 ## OzSuite packages
 

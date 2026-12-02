@@ -16,6 +16,7 @@ include = [
     "examples/**",
     "tests/**",
     "database/**",
+    "fixtures/**",
     "build.rs",
     "Cargo.toml",
     "README.md",

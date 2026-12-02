@@ -2,7 +2,7 @@
 
 use crate::error::{InvalidRedirect, Result};
 
-/// The redirect status codes a rule may use. The PHP package allows 301 and 302.
+/// The redirect status codes a rule may use.
 pub const ALLOWED_CODES: [u16; 5] = [301, 302, 303, 307, 308];
 
 /// The longest `from_url`, `to_url`, stored referer and stored user agent, in characters (the columns are
@@ -146,27 +146,106 @@ pub fn location(to_url: &str) -> String {
     }
 }
 
-/// Whether the rule would redirect a path to itself.
+/// Whether the rule would redirect a path to itself, with trailing slash, query string and fragment ignored.
 #[must_use]
 pub fn is_circular(from_url: &str, to_url: &str) -> bool {
-    target_path(to_url).is_some_and(|path| path == from_url)
+    target_path(to_url).is_some_and(|path| path == normalize_rule_path(from_url))
 }
 
-/// The local path a target points at, without query string and fragment. `None` for absolute URLs, whose host is
-/// not known here.
+/// A path the way rules are compared for loop detection: query string and fragment removed, one leading slash, no
+/// trailing slash (except for the root). The letter case is kept.
+#[must_use]
+pub fn normalize_rule_path(path: &str) -> String {
+    let path = path.split(['?', '#']).next().unwrap_or_default();
+
+    format!("/{}", path.trim_matches('/'))
+}
+
+/// The local path a target points at, normalized like [`normalize_rule_path`]. `None` for absolute URLs (and
+/// protocol-relative ones), whose host is not known here.
 #[must_use]
 pub fn target_path(to_url: &str) -> Option<String> {
     if scheme(to_url).is_some() || to_url.starts_with("//") {
         return None;
     }
 
-    let path = to_url.split(['?', '#']).next().unwrap_or_default();
+    Some(normalize_rule_path(to_url))
+}
 
-    Some(if path.starts_with('/') {
-        path.to_owned()
-    } else {
-        format!("/{path}")
-    })
+/// How many hops a redirect chain may have before it is treated as a loop.
+pub const MAX_CHAIN: usize = 10;
+
+/// What [`ChainWalk::visit`] found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Visit {
+    /// The chain ended without coming back: an absolute URL, or a path without an active rule.
+    End,
+    /// Look up the active rule of this normalized path and pass its target to [`ChainWalk::follow`].
+    Lookup(String),
+    /// The chain leads back to a path it has seen, or is longer than [`MAX_CHAIN`] hops. It includes the path that
+    /// closed the loop.
+    Loop(Vec<String>),
+}
+
+/// Follows the active rules from a rule's target to see whether they lead back to its source. The lookups are left to
+/// the caller (a database query, a map), which makes the walk usable without a framework:
+///
+/// ```
+/// use laravel_404to301::{ChainWalk, Visit};
+///
+/// let rules = [("/a", "/b"), ("/b", "/a")];
+/// let mut walk = ChainWalk::new("/a", "/b");
+///
+/// let chain = loop {
+///     match walk.visit() {
+///         Visit::Loop(chain) => break Some(chain),
+///         Visit::End => break None,
+///         Visit::Lookup(path) => {
+///             let target = rules.iter().find(|(from, _)| *from == path).map(|(_, to)| *to);
+///
+///             walk.follow(target);
+///         }
+///     }
+/// };
+///
+/// assert_eq!(chain, Some(vec!["/a".to_owned(), "/b".to_owned(), "/a".to_owned()]));
+/// ```
+#[derive(Debug, Clone)]
+pub struct ChainWalk {
+    chain: Vec<String>,
+    next: Option<String>,
+}
+
+impl ChainWalk {
+    /// Start at the rule `from_url` to `to_url`.
+    #[must_use]
+    pub fn new(from_url: &str, to_url: &str) -> Self {
+        Self {
+            chain: vec![normalize_rule_path(from_url)],
+            next: target_path(to_url),
+        }
+    }
+
+    /// Take the next step.
+    pub fn visit(&mut self) -> Visit {
+        let Some(path) = self.next.take() else {
+            return Visit::End;
+        };
+        let seen = self.chain.contains(&path);
+
+        self.chain.push(path.clone());
+
+        if seen || self.chain.len() > MAX_CHAIN + 1 {
+            return Visit::Loop(self.chain.clone());
+        }
+
+        Visit::Lookup(path)
+    }
+
+    /// Give the target of the active rule that [`Visit::Lookup`] asked for, or `None` when there is none.
+    pub fn follow(&mut self, target: Option<&str>) {
+        self.next = target.and_then(target_path);
+    }
 }
 
 /// The path of a request as the rules see it: one leading `/`, however many the request had. Matches

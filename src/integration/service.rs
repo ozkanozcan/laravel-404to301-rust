@@ -10,10 +10,7 @@ use sha2::{Digest, Sha256};
 use crate::error::InvalidRedirect;
 use crate::integration::config::Redirect404Config;
 use crate::integration::models::{MissingUrl, Redirect};
-use crate::rules::{MAX_COLUMN_LEN, is_safe_target, is_valid_code, target_path, truncate_chars};
-
-/// How many rules [`RedirectService::find_loop`] follows before it gives up and reports a loop.
-const MAX_CHAIN: usize = 10;
+use crate::rules::{ChainWalk, MAX_COLUMN_LEN, Visit, is_safe_target, is_valid_code, truncate_chars};
 
 /// What the middleware needs to know about a redirect rule. This is what the lookup cache holds.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -295,9 +292,11 @@ impl RedirectService {
         Ok(())
     }
 
-    /// Follow the active rules starting at `to_url` and report a loop that leads back to `from_url`, or one longer
-    /// than ten hops. The static checks of [`validate_rule`](crate::validate_rule) catch a rule that points at itself;
-    /// this one catches `/a -> /b` together with `/b -> /a`. Absolute URLs end the chain.
+    /// Follow the active rules starting at `to_url` and report a loop that leads back to `from_url`, one that revisits
+    /// a path, or a chain longer than ten hops. Paths are compared with trailing slash, query string and fragment
+    /// ignored (the letter case is kept). A rule that points at itself is
+    /// [`InvalidRedirect::Circular`], anything longer is [`InvalidRedirect::Loop`] with the chain. Absolute URLs end
+    /// the chain.
     ///
     /// # Errors
     ///
@@ -306,8 +305,9 @@ impl RedirectService {
         self.find_loop_with(from_url, to_url, &HashMap::new()).await
     }
 
-    /// Like [`find_loop`](Self::find_loop), with rules that are about to be written (`from_url` to `to_url`) taking
-    /// the place of the stored ones. `redirect:sync` uses it to check a whole file at once.
+    /// Like [`find_loop`](Self::find_loop), with rules that are about to be written taking the place of the stored
+    /// ones. The keys are normalized source paths (see [`normalize_rule_path`](crate::normalize_rule_path)) and a `None` value is an inactive
+    /// rule, which ends the chain. `redirect:sync` uses it to check a whole file at once.
     ///
     /// # Errors
     ///
@@ -316,27 +316,43 @@ impl RedirectService {
         &self,
         from_url: &str,
         to_url: &str,
-        pending: &HashMap<String, String>,
+        pending: &HashMap<String, Option<String>>,
     ) -> ::laravel::Result<Option<InvalidRedirect>> {
-        let mut chain = vec![from_url.to_owned()];
-        let mut next = target_path(to_url);
+        let mut walk = ChainWalk::new(from_url, to_url);
 
-        while let Some(path) = next {
-            chain.push(path.clone());
+        loop {
+            match walk.visit() {
+                Visit::End => return Ok(None),
+                Visit::Loop(chain) => {
+                    return Ok(Some(if chain.len() == 2 && chain[0] == chain[1] {
+                        InvalidRedirect::Circular(from_url.to_owned())
+                    } else {
+                        InvalidRedirect::Loop(chain)
+                    }));
+                }
+                Visit::Lookup(path) => {
+                    let target = match pending.get(&path) {
+                        Some(target) => target.clone(),
+                        None => Self::stored_target(&path).await?,
+                    };
 
-            if path == from_url || chain.len() > MAX_CHAIN {
-                return Ok(Some(InvalidRedirect::Loop(chain)));
+                    walk.follow(target.as_deref());
+                }
             }
+        }
+    }
 
-            let stored = match pending.get(&path) {
-                Some(to_url) => Some(to_url.clone()),
-                None => Self::query_rule(&path).await?.map(|rule| rule.to_url),
-            };
-
-            next = stored.and_then(|to_url| target_path(&to_url));
+    /// The target of the active stored rule for a normalized path, stored with or without a trailing slash.
+    async fn stored_target(path: &str) -> ::laravel::Result<Option<String>> {
+        if let Some(rule) = Self::query_rule(path).await? {
+            return Ok(Some(rule.to_url));
         }
 
-        Ok(None)
+        if path == "/" {
+            return Ok(None);
+        }
+
+        Ok(Self::query_rule(&format!("{path}/")).await?.map(|rule| rule.to_url))
     }
 
     /// The `Location` header and status code for a rule, or `None` when the stored target or code is not safe to

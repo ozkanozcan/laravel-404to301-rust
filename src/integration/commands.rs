@@ -8,6 +8,7 @@ use ::laravel::prelude::*;
 use crate::import::{self, Format, RuleDraft};
 use crate::integration::models::{MissingUrl, Redirect};
 use crate::integration::service::RedirectService;
+use crate::rules::normalize_rule_path;
 
 /// The sort orders of `redirect:missing`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
@@ -192,14 +193,26 @@ pub async fn sync_redirects(
     }
 
     // Loops need the database (and the other rows of the file), so they are checked after the static validation.
-    let pending: std::collections::HashMap<String, String> = valid
+    // An inactive rule never redirects: it ends a chain and is not checked itself.
+    let pending: std::collections::HashMap<String, Option<String>> = valid
         .iter()
-        .map(|(_, rule)| (rule.from_url.clone(), rule.to_url.clone()))
+        .map(|(_, rule)| {
+            (
+                normalize_rule_path(&rule.from_url),
+                rule.is_active.then(|| rule.to_url.clone()),
+            )
+        })
         .collect();
     let mut accepted = Vec::with_capacity(valid.len());
 
     for (row, rule) in valid {
-        match service.find_loop_with(&rule.from_url, &rule.to_url, &pending).await? {
+        let looped = if rule.is_active {
+            service.find_loop_with(&rule.from_url, &rule.to_url, &pending).await?
+        } else {
+            None
+        };
+
+        match looped {
             Some(error) => {
                 console.error(format!("Row {row}: {error}"));
                 errors += 1;

@@ -4,6 +4,32 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/) (0.x releases may change the API between minor versions).
 
+## [Unreleased]
+
+### Added
+
+- `fixtures/redirects.json`, a test file shared with the PHP package (`tests/fixtures.rs` runs it).
+- `InvalidRedirect::kind()` and `ImportError::kind()` return a short name of the reason (`circular`, `loop`,
+  `unsafe_target`, ...), the same names the PHP package uses.
+- `normalize_rule_path`, `ChainWalk` and `Visit` (a framework-free walk over redirect chains) and `MAX_CHAIN`.
+- `InvalidRedirect::InvalidActiveValue`.
+
+### Changed
+
+- `RedirectService::find_loop_with` takes `HashMap<String, Option<String>>`: the keys are normalized source paths and
+  a `None` value is an inactive rule.
+
+### Fixed to match the PHP package
+
+- Loop detection ignores a trailing slash, a query string and a fragment (`/a/` and `/a?x=1` are `/a`), stops when a
+  path repeats, finds stored rules written with a trailing slash, and allows exactly ten hops (it gave up after nine).
+  `/a` to `/a/` is a circular rule.
+- `redirect:sync` no longer rejects an inactive rule for a loop, and an inactive rule in the file hides the stored rule
+  behind it.
+- Import files: an `is_active` value that is not `true`/`false`, `1`/`0`, `yes`/`no` or `on`/`off` is an error (it used
+  to mean active), values of JSON files are trimmed like those of CSV files, a byte order mark is ignored in JSON too,
+  and `from_url` or `to_url` that is not a JSON string counts as missing.
+
 ## [0.1.2] - 2026-12-02
 
 ### Changed

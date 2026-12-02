@@ -585,7 +585,7 @@ async fn find_loop_gives_up_on_very_long_chains() -> laravel::Result<()> {
 async fn find_loop_prefers_pending_rules() -> laravel::Result<()> {
     let app = common::app().await;
     let service = service(&app).await;
-    let pending = std::collections::HashMap::from([("/b".to_owned(), "/a".to_owned())]);
+    let pending = std::collections::HashMap::from([("/b".to_owned(), Some("/a".to_owned()))]);
 
     app.scope(async || {
         let found = service.find_loop_with("/a", "/b", &pending).await?;

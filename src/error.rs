@@ -23,6 +23,9 @@ pub enum InvalidRedirect {
     /// The status code is not a number.
     #[error("Invalid redirect code [{0}]. Use a number such as 301 or 302.")]
     InvalidCodeValue(String),
+    /// The `is_active` value of an import row is not `true`/`false`, `1`/`0`, `yes`/`no` or `on`/`off`.
+    #[error("The is_active field must be true/false, 1/0, yes/no or on/off.")]
+    InvalidActiveValue(String),
     /// A required field is missing or empty.
     #[error("The {0} field is required.")]
     MissingField(&'static str),
@@ -50,6 +53,27 @@ pub enum InvalidRedirect {
     MalformedRow(String),
 }
 
+impl InvalidRedirect {
+    /// A short machine-readable name of the reason, the same one the PHP package's `InvalidRedirectException::kind()`
+    /// returns: `circular`, `loop`, `invalid_code`, `invalid_code_value`, `invalid_active_value`, `missing_field`,
+    /// `invalid_source`, `unsafe_target`, `too_long` or `malformed_row`.
+    #[must_use]
+    pub const fn kind(&self) -> &'static str {
+        match self {
+            Self::Circular(_) => "circular",
+            Self::Loop(_) => "loop",
+            Self::InvalidCode(_) => "invalid_code",
+            Self::InvalidCodeValue(_) => "invalid_code_value",
+            Self::InvalidActiveValue(_) => "invalid_active_value",
+            Self::MissingField(_) => "missing_field",
+            Self::InvalidSource { .. } => "invalid_source",
+            Self::UnsafeTarget(_) => "unsafe_target",
+            Self::TooLong { .. } => "too_long",
+            Self::MalformedRow(_) => "malformed_row",
+        }
+    }
+}
+
 /// An import file that cannot be read at all, as opposed to a single bad row.
 #[derive(Debug, thiserror::Error)]
 pub enum ImportError {
@@ -62,4 +86,17 @@ pub enum ImportError {
     /// The CSV has no header row.
     #[error("The CSV file has no header row.")]
     MissingHeader,
+}
+
+impl ImportError {
+    /// A short machine-readable name of the reason, the same one the PHP package's `InvalidImportFileException`
+    /// carries: `unsupported_format`, `invalid_json` or `missing_header`.
+    #[must_use]
+    pub const fn kind(&self) -> &'static str {
+        match self {
+            Self::UnsupportedFormat(_) => "unsupported_format",
+            Self::InvalidJson => "invalid_json",
+            Self::MissingHeader => "missing_header",
+        }
+    }
 }

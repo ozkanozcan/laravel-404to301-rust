@@ -88,8 +88,8 @@ struct RawRow {
 }
 
 fn draft(row: &RawRow, default_code: u16) -> Result<RuleDraft, InvalidRedirect> {
-    let from_url = row.from_url.clone().unwrap_or_default();
-    let to_url = row.to_url.clone().unwrap_or_default();
+    let from_url = row.from_url.as_deref().unwrap_or_default().trim().to_owned();
+    let to_url = row.to_url.as_deref().unwrap_or_default().trim().to_owned();
     let code = match row.redirect_code.as_deref().map(str::trim) {
         None | Some("") => i64::from(default_code),
         Some(text) => text
@@ -99,7 +99,12 @@ fn draft(row: &RawRow, default_code: u16) -> Result<RuleDraft, InvalidRedirect> 
 
     validate_rule(&from_url, &to_url, code)?;
 
-    let note = row.note.clone().filter(|note| !note.is_empty());
+    let note = row
+        .note
+        .as_deref()
+        .map(str::trim)
+        .filter(|note| !note.is_empty())
+        .map(str::to_owned);
 
     if note.as_ref().is_some_and(|note| note.chars().count() > MAX_NOTE_LEN) {
         return Err(InvalidRedirect::TooLong {
@@ -112,19 +117,28 @@ fn draft(row: &RawRow, default_code: u16) -> Result<RuleDraft, InvalidRedirect> 
         from_url,
         to_url,
         redirect_code: u16::try_from(code).map_err(|_| InvalidRedirect::InvalidCode(code))?,
-        // A blank cell means "not given", so the rule stays active (the PHP command read it as off, which silently
-        // deactivated every rule of a spreadsheet with an empty `is_active` column).
-        is_active: row
-            .is_active
-            .as_deref()
-            .map(str::trim)
-            .filter(|value| !value.is_empty())
-            .is_none_or(|value| !matches!(value.to_ascii_lowercase().as_str(), "false" | "0" | "no" | "off")),
+        is_active: parse_active(row.is_active.as_deref())?,
         note,
     })
 }
 
+/// A missing or blank value means active, as in the PHP package. Anything that is not a recognised boolean is an
+/// error rather than a guess.
+fn parse_active(value: Option<&str>) -> Result<bool, InvalidRedirect> {
+    let Some(value) = value.map(str::trim).filter(|value| !value.is_empty()) else {
+        return Ok(true);
+    };
+
+    match value.to_ascii_lowercase().as_str() {
+        "true" | "1" | "yes" | "on" => Ok(true),
+        "false" | "0" | "no" | "off" => Ok(false),
+        _ => Err(InvalidRedirect::InvalidActiveValue(value.to_owned())),
+    }
+}
+
 fn json_rows(bytes: &[u8]) -> Result<Vec<Result<RawRow, InvalidRedirect>>, ImportError> {
+    // A byte order mark is not valid JSON, but spreadsheet and editor exports often start with one.
+    let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
     let Ok(Value::Array(items)) = serde_json::from_slice::<Value>(bytes) else {
         return Err(ImportError::InvalidJson);
     };
@@ -133,8 +147,8 @@ fn json_rows(bytes: &[u8]) -> Result<Vec<Result<RawRow, InvalidRedirect>>, Impor
         .iter()
         .map(|item| match item {
             Value::Object(object) => Ok(RawRow {
-                from_url: scalar(object.get("from_url")),
-                to_url: scalar(object.get("to_url")),
+                from_url: string(object.get("from_url")),
+                to_url: string(object.get("to_url")),
                 redirect_code: scalar(object.get("redirect_code")),
                 is_active: scalar(object.get("is_active")),
                 note: scalar(object.get("note")),
@@ -142,6 +156,11 @@ fn json_rows(bytes: &[u8]) -> Result<Vec<Result<RawRow, InvalidRedirect>>, Impor
             _ => Err(InvalidRedirect::MalformedRow("expected an object".into())),
         })
         .collect())
+}
+
+/// A JSON string. Anything else (numbers included) is absent, so the field counts as missing.
+fn string(value: Option<&Value>) -> Option<String> {
+    value?.as_str().map(str::to_owned)
 }
 
 /// A JSON string, number or boolean as text. `null`, arrays and objects are absent.
