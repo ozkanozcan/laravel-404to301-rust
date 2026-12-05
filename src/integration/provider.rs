@@ -23,6 +23,8 @@ use crate::integration::service::RedirectService;
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Redirect404ServiceProvider;
 
+::laravel::db::migrations!(fn migrations = "database/migrations");
+
 impl ServiceProvider for Redirect404ServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         config.discover(env!("CARGO_CRATE_NAME"), env);
@@ -31,7 +33,7 @@ impl ServiceProvider for Redirect404ServiceProvider {
     fn register(&self, app: &mut Registrar) {
         let config = app.config().section::<Redirect404Config>().clone();
 
-        app.migrations().add(::laravel::db::migrations!("database/migrations"));
+        app.migrations().add(migrations());
 
         app.singleton(async |app| {
             Ok(RedirectService::new(
